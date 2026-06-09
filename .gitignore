@@ -1,0 +1,41 @@
+# Node.js
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Environment Variables (Mật khẩu, Key bảo mật)
+**/.env
+**/.env.local
+**/.env.development.local
+**/.env.test.local
+**/.env.production.local
+
+# Docker
+.docker_temp/
+docker-compose.override.yml
+
+# IDE / Editor (VS Code, JetBrains)
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS / Hệ điều hành
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Logs
+logs
+*.log
+
+# Temporary / Scratch files
+scratch/
+tmp/
+temp/

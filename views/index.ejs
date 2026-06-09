@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>FastFood Shop - Lab Vulnerable</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: auto; padding: 20px; }
+        .box { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .error { color: red; }
+        .review { border-bottom: 1px dashed #aaa; padding: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🍔 Hệ thống đặt FastFood (Phiên bản dính lỗi)</h1>
+
+    <div class="box">
+        <% if (user) { %>
+            <h3>Xin chào, <%= user %>!</h3>
+            <a href="/logout">Đăng xuất</a>
+        <% } else { %>
+            <h3>Đăng nhập (Mục tiêu SQLi)</h3>
+            <% if (error) { %> <p class="error"><%= error %></p> <% } %>
+            <form action="/login" method="POST">
+                Tài khoản: <input type="text" name="username" required> <br><br>
+                Mật khẩu: <input type="password" name="password" required> <br><br>
+                <button type="submit">Đăng nhập</button>
+            </form>
+        <% } %>
+    </div>
+
+    <div class="box">
+        <h3>Viết đánh giá món ăn</h3>
+        <form action="/review" method="POST">
+            Món ăn: 
+            <select name="product_name">
+                <option value="Burger Phô Mai">Burger Phô Mai</option>
+                <option value="Gà Rán Giòn">Gà Rán Giòn</option>
+                <option value="Khoai Tây Chiên">Khoai Tây Chiên</option>
+            </select><br><br>
+            Bình luận (Mục tiêu XSS):<br>
+            <textarea name="comment" rows="4" cols="50" required></textarea><br><br>
+            <button type="submit">Gửi đánh giá</button>
+        </form>
+    </div>
+
+    <div class="box">
+        <h3>Đánh giá từ khách hàng:</h3>
+        <% reviews.forEach(function(review) { %>
+            <div class="review">
+                <strong><%= review.author %></strong> đã đánh giá món <em><%= review.product_name %></em>:<br>
+                <%# LỖ HỔNG XSS Ở ĐÂY: Dùng thẻ render unescaped HTML thay vì escaped HTML %>
+                <p><%- review.comment %></p> 
+            </div>
+        <% }) %>
+    </div>
+</body>
+</html>

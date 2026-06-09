@@ -1,0 +1,96 @@
+﻿
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Nhập - ShopVN</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="vuln-banner">
+  ⚠️ <strong>LAB: SQL INJECTION tại form này</strong> — Thử payload: <code>admin'--</code> tại ô tên đăng nhập
+</div>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">🔐</div>
+    <h2>Đăng Nhập</h2>
+    <p class="subtitle">Chào mừng trở lại ShopVN!</p>
+
+    <% if (error) { %>
+      <div class="alert alert-danger">
+        ⚠️ <%= error %>
+      </div>
+    <% } %>
+
+    <%# ⚠️ Form này xử lý bởi route POST /login có SQL Injection %>
+    <form action="/login" method="POST" id="loginForm">
+      <div class="form-group">
+        <label class="form-label" for="username">Tên đăng nhập</label>
+        <%# ⚠️ Input này được nối thẳng vào SQL query %>
+        <input 
+          type="text" 
+          id="username"
+          name="username" 
+          class="form-control input-vuln-border"
+          placeholder="Nhập tên đăng nhập..."
+          autocomplete="off"
+          required>
+        <small style="color:var(--danger); font-size:0.75rem; margin-top:4px; display:block;">
+          🔴 Lab: Thử <code>admin'--</code> hoặc <code>' OR '1'='1'--</code>
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Mật khẩu</label>
+        <input 
+          type="password" 
+          id="password"
+          name="password" 
+          class="form-control input-vuln-border"
+          placeholder="Nhập mật khẩu..."
+          autocomplete="off"
+          required>
+        <small style="color:var(--text-muted); font-size:0.75rem; margin-top:4px; display:block;">
+          💡 Khi dùng payload SQLi, nhập bất kỳ gì vào đây cũng được
+        </small>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block" id="btnLogin">
+        🚀 Đăng Nhập
+      </button>
+    </form>
+
+    <div style="margin-top:20px; padding-top:20px; border-top:1px solid var(--border);">
+      <p style="font-size:0.875rem; color:var(--text-muted); text-align:center;">
+        Chưa có tài khoản? <a href="/register">Đăng ký ngay</a>
+      </p>
+    </div>
+
+    <!-- Hướng dẫn Lab -->
+    <div class="vuln-box" style="margin-top:20px;">
+      <div class="vuln-box-title">⚠️ [LỖ HỔNG 1] SQL Injection — Đăng Nhập</div>
+      <p><strong>Payload bypass admin:</strong></p>
+      <ul style="margin:6px 0 0 16px; font-size:0.8rem; line-height:2;">
+        <li><code>admin'--</code> (username) + bất kỳ (password)</li>
+        <li><code>' OR '1'='1'--</code> (username) — lấy user đầu tiên</li>
+        <li><code>' OR 1=1 LIMIT 1 OFFSET 1--</code> — lấy user thứ 2</li>
+      </ul>
+      <p style="margin-top:8px; color:var(--text-muted);">
+        Query lỗi: <code>SELECT * FROM users WHERE username = '<strong>[INPUT]</strong>' AND password = '...'</code>
+      </p>
+    </div>
+
+    <!-- Tài khoản Lab -->
+    <div style="margin-top:12px; background:var(--gray-100); border-radius:6px; padding:12px; font-size:0.78rem;">
+      <strong>🔑 Tài khoản lab:</strong><br>
+      <code>admin</code> / <code>Admin@2024!</code> (quyền admin)<br>
+      <code>nguyenvana</code> / <code>khachhang123</code>
+    </div>
+  </div>
+</div>
+
+<div class="lab-indicator">🔴 VULN: SQL Injection</div>
+</body>
+</html>

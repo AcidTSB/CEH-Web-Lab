@@ -1,0 +1,102 @@
+﻿
+<%- include('partials/header', { title: 'Trang Chào' }) %>
+
+<div class="page-header">
+  <div class="container">
+    <h1>👋 Trang Chào Mừng</h1>
+    <p>Demo DOM-based XSS qua URL hash fragment</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container-sm">
+
+    <div class="vuln-box" style="margin-bottom:24px;">
+      <div class="vuln-box-title">⚠️ [LỖ HỔNG 6] DOM-based XSS — URL Hash Fragment</div>
+      <p style="font-size:0.85rem; margin:8px 0;">
+        Trang này lấy giá trị từ <code>location.hash</code> và ghi thẳng vào <code>innerHTML</code> 
+        mà <strong>không sanitize</strong>, tạo ra DOM-based XSS.
+      </p>
+      <p style="font-size:0.85rem; margin:6px 0;"><strong>Payload thử nghiệm (dán vào URL bar):</strong></p>
+      <ul style="margin:4px 0 0 16px; font-size:0.8rem; line-height:2.2;">
+        <li><code>http://localhost:3000/welcome#Nguyễn Văn A</code> → Bình thường</li>
+        <li><code>http://localhost:3000/welcome#&lt;img src=x onerror=alert('DOM XSS!')&gt;</code></li>
+        <li><code>http://localhost:3000/welcome#&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code></li>
+        <li><code>http://localhost:3000/welcome#&lt;svg onload=alert(1)&gt;</code></li>
+      </ul>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+        ℹ️ Lỗ hổng này xảy ra hoàn toàn ở phía client (JavaScript), không liên quan đến server!
+      </p>
+    </div>
+
+    <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:36px; text-align:center;">
+      <div style="font-size:4rem; margin-bottom:16px;">👋</div>
+
+      <!-- ⚠️ Phần này bị DOM XSS do dùng innerHTML -->
+      <h2 id="welcome-msg" style="font-size:1.6rem; font-weight:800; color:var(--primary); margin-bottom:8px;">
+        Đang tải...
+      </h2>
+
+      <p style="color:var(--text-muted); margin-bottom:24px;">Chào mừng đến với ShopVN!</p>
+
+      <div style="background:var(--gray-100); border-radius:8px; padding:16px; font-size:0.85rem; text-align:left; margin-bottom:20px;">
+        <strong>URL hash hiện tại:</strong>
+        <code id="hash-display" style="color:var(--primary); display:block; margin-top:4px; word-break:break-all;"></code>
+      </div>
+
+      <a href="/products" class="btn btn-primary btn-lg">🛍️ Mua Sắm Ngay</a>
+    </div>
+
+    <div style="margin-top:24px; background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:24px;">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:12px;">📝 Code có lỗ hổng (Vulnerable Code)</h3>
+      <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; font-size:0.8rem; overflow-x:auto; line-height:1.8;"><code>// ❌ VULNERABLE - DOM-based XSS
+window.addEventListener('DOMContentLoaded', function() {
+    // Lấy giá trị từ URL hash fragment
+    const name = decodeURIComponent(location.hash.substring(1));
+    
+    // ❌ Ghi thẳng vào innerHTML - bất kỳ HTML/JS nào cũng được thực thi!
+    document.getElementById('welcome-msg').innerHTML = 'Xin chào, ' + name + '!';
+    document.getElementById('hash-display').innerHTML = location.hash;
+});</code></pre>
+
+      <h3 style="font-size:1rem; font-weight:700; margin:20px 0 12px;">✅ Code đã vá (Secure Code)</h3>
+      <pre style="background:#052e16; color:#bbf7d0; padding:16px; border-radius:8px; font-size:0.8rem; overflow-x:auto; line-height:1.8;"><code>// ✅ SECURE - Dùng textContent thay vì innerHTML
+window.addEventListener('DOMContentLoaded', function() {
+    const name = decodeURIComponent(location.hash.substring(1));
+    
+    // ✅ textContent tự động escape HTML entities
+    const welcomeEl = document.getElementById('welcome-msg');
+    welcomeEl.textContent = 'Xin chào, ' + (name || 'Khách') + '!';
+    
+    // Hoặc escape thủ công:
+    const escaped = name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    welcomeEl.innerHTML = 'Xin chào, ' + escaped + '!';
+});</code></pre>
+    </div>
+
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+
+<script>
+// =====================================================
+// ⚠️ [LỖ HỔNG 6] DOM-based XSS
+// Giá trị từ location.hash được ghi vào innerHTML
+// mà không escape → bất kỳ HTML/JS nào cũng chạy
+// =====================================================
+window.addEventListener('DOMContentLoaded', function() {
+    const hash = location.hash.substring(1);
+    const name = decodeURIComponent(hash);
+
+    // Hiển thị hash hiện tại (safe)
+    document.getElementById('hash-display').textContent = location.hash || '(trống - thêm #TênBạn vào URL)';
+
+    if (name) {
+        // ❌ DOM XSS ở đây: innerHTML với giá trị từ URL
+        document.getElementById('welcome-msg').innerHTML = 'Xin chào, ' + name + '!';
+    } else {
+        document.getElementById('welcome-msg').textContent = 'Thêm tên vào URL hash để test!';
+    }
+});
+</script>

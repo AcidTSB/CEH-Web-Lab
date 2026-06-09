@@ -1,0 +1,77 @@
+﻿
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Ký - ShopVN Secure</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="secure-mode">
+
+<div class="secure-banner">
+  ✅ <strong>PHIÊN BẢN ĐÃ VÁ LỖI (SECURE MODE)</strong> — Password được bcrypt hash, input được validate
+  <a href="http://localhost:3000/register" target="_blank">→ Xem phiên bản có lỗ hổng (port 3000)</a>
+</div>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">✨</div>
+    <h2>Tạo Tài Khoản</h2>
+    <p class="subtitle">Tham gia ShopVN Secure để mua sắm an toàn</p>
+
+    <% if (error) { %>
+      <div class="alert alert-danger">⚠️ <%= error %></div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert alert-success">
+        ✅ <%= success %> <a href="/login">Đăng nhập →</a>
+      </div>
+    <% } %>
+
+    <form action="/register" method="POST">
+      <div class="form-group">
+        <label class="form-label">Tên đăng nhập</label>
+        <input type="text" name="username" class="form-control" placeholder="Tên đăng nhập..." maxlength="50" required>
+        <small style="color:var(--success-dark); font-size:0.75rem; margin-top:4px; display:block;">
+          ✅ Validate: trim, notEmpty, maxLength(50), alphanumeric
+        </small>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Họ và tên</label>
+        <input type="text" name="full_name" class="form-control" placeholder="Nguyễn Văn A..." maxlength="100" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" placeholder="email@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <input type="password" name="password" class="form-control" placeholder="Mật khẩu (ít nhất 6 ký tự)..." minlength="6" required>
+        <small style="color:var(--success-dark); font-size:0.75rem; margin-top:4px; display:block;">
+          ✅ Mật khẩu được mã hóa bằng bcrypt (salt rounds: 10) trước khi lưu vào DB
+        </small>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Đăng Ký An Toàn</button>
+    </form>
+
+    <div style="margin-top:20px; text-align:center; font-size:0.875rem; color:var(--text-muted);">
+      Đã có tài khoản? <a href="/login">Đăng nhập</a>
+    </div>
+
+    <div class="fix-box" style="margin-top:16px;">
+      <div class="fix-box-title">✅ Các biện pháp bảo mật đã áp dụng</div>
+      <ul style="margin:4px 0 0 16px; font-size:0.8rem; line-height:2;">
+        <li>Password được hash bằng bcrypt (irreversible)</li>
+        <li>Input được validate và sanitize bởi express-validator</li>
+        <li>SQL INSERT dùng Prepared Statement</li>
+        <li>Giới hạn độ dài input (maxlength)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="lab-indicator" style="background: linear-gradient(135deg, #059669, #10b981);">✅ SECURE: bcrypt hash</div>
+</body>
+</html>

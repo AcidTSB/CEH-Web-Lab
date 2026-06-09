@@ -1,0 +1,79 @@
+<%- include('partials/header', { title: 'Sản Phẩm', searchQuery: selectedCategory }) %>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <span>Sản phẩm</span>
+    </div>
+    <h1>🏪 Tất Cả Sản Phẩm</h1>
+    <p>Khám phá hàng nghìn sản phẩm công nghệ chính hãng</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Category Filter -->
+    <div class="category-filter">
+      <a href="/products" class="category-chip <%= !selectedCategory ? 'active' : '' %>">🌟 Tất cả</a>
+      <% categories.forEach(cat => { %>
+        <a href="/products?category=<%= encodeURIComponent(cat.name) %>" 
+           class="category-chip <%= selectedCategory === cat.name ? 'active' : '' %>">
+          <%= cat.icon %> <%= cat.name %>
+        </a>
+      <% }) %>
+    </div>
+
+    <!-- Results Info -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <p style="color:var(--text-muted); font-size:0.875rem;">
+        Tìm thấy <strong><%= products.length %></strong> sản phẩm
+        <% if (selectedCategory) { %> trong danh mục <strong>"<%= selectedCategory %>"</strong><% } %>
+      </p>
+    </div>
+
+    <!-- Products Grid -->
+    <% if (products.length > 0) { %>
+      <div class="products-grid">
+        <% products.forEach(product => { %>
+          <div class="product-card">
+            <div class="product-card-image">
+              <span style="font-size:4rem;">
+                <% if(product.category_name === 'Điện thoại') { %>📱
+                <% } else if(product.category_name === 'Laptop') { %>💻
+                <% } else if(product.category_name === 'Phụ kiện') { %>🎧
+                <% } else if(product.category_name === 'Đồng hồ') { %>⌚
+                <% } else { %>📦<% } %>
+              </span>
+            </div>
+            <div class="product-card-body">
+              <div class="product-card-category"><%= product.category_name %></div>
+              <div class="product-card-name"><%= product.name %></div>
+              <div class="stars">★★★★★ <span class="rating-text">(<%= product.rating_avg || '5.0' %>)</span></div>
+              <div class="product-card-price"><%= formatPrice(product.price) %></div>
+            </div>
+            <div class="product-card-footer">
+              <a href="/product/<%= product.id %>" class="btn btn-outline btn-sm" style="flex:1">Chi tiết</a>
+              <form action="/cart/add" method="POST" style="flex:1">
+                <input type="hidden" name="product_id" value="<%= product.id %>">
+                <button class="btn btn-primary btn-sm" style="width:100%">🛒 Thêm</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>Không tìm thấy sản phẩm</h3>
+        <p>Không có sản phẩm nào trong danh mục "<%= selectedCategory %>"</p>
+        <a href="/products" class="btn btn-primary">Xem tất cả sản phẩm</a>
+      </div>
+    <% } %>
+
+  </div>
+</section>
+
+<%- include('partials/footer') %>

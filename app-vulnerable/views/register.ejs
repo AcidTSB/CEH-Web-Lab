@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Ký - ShopVN</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="vuln-banner">⚠️ <strong>LAB: Không hash password, không validate input</strong></div>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">✨</div>
+    <h2>Tạo Tài Khoản</h2>
+    <p class="subtitle">Tham gia ShopVN để mua sắm dễ dàng hơn</p>
+
+    <% if (error) { %>
+      <div class="alert alert-danger">⚠️ <%= error %></div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert alert-success">
+        ✅ <%= success %> <a href="/login">Đăng nhập →</a>
+      </div>
+    <% } %>
+
+    <form action="/register" method="POST">
+      <div class="form-group">
+        <label class="form-label">Tên đăng nhập</label>
+        <input type="text" name="username" class="form-control" placeholder="Tên đăng nhập..." required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Họ và tên</label>
+        <input type="text" name="full_name" class="form-control" placeholder="Nguyễn Văn A..." required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" placeholder="email@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mật khẩu</label>
+        <input type="password" name="password" class="form-control" placeholder="Mật khẩu..." required>
+        <small style="color:var(--danger); font-size:0.75rem; margin-top:4px; display:block;">
+          🔴 Lab: Mật khẩu được lưu dạng plain-text (không hash)!
+        </small>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Đăng Ký</button>
+    </form>
+
+    <div style="margin-top:20px; text-align:center; font-size:0.875rem; color:var(--text-muted);">
+      Đã có tài khoản? <a href="/login">Đăng nhập</a>
+    </div>
+
+    <div class="vuln-box" style="margin-top:16px;">
+      <div class="vuln-box-title">⚠️ Lỗ hổng bảo mật trong trang này</div>
+      <ul style="margin:4px 0 0 16px; font-size:0.8rem; line-height:2;">
+        <li>Không hash password (lưu plain-text)</li>
+        <li>Không validate/sanitize input</li>
+        <li>SQL Injection qua trường username</li>
+        <li>Không giới hạn độ dài input</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="lab-indicator">🔴 VULN: No Password Hashing</div>
+</body>
+</html>

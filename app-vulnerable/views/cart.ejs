@@ -1,0 +1,85 @@
+<%- include('partials/header', { title: 'Giỏ Hàng' }) %>
+
+<div class="page-header">
+  <div class="container">
+    <h1>🛒 Giỏ Hàng Của Bạn</h1>
+    <p><%= cart.length %> sản phẩm trong giỏ</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <% if (cart.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <h3>Giỏ hàng trống</h3>
+        <p>Thêm sản phẩm vào giỏ hàng để tiếp tục mua sắm</p>
+        <a href="/products" class="btn btn-primary btn-lg">🛍️ Tiếp Tục Mua Sắm</a>
+      </div>
+    <% } else { %>
+      <div style="display:grid; grid-template-columns:1fr 320px; gap:24px; align-items:start;">
+        <!-- Cart Items -->
+        <div>
+          <% cart.forEach(item => { %>
+            <div class="cart-item">
+              <div style="font-size:2.5rem;">📦</div>
+              <div style="flex:1">
+                <div style="font-weight:700; margin-bottom:4px;"><%= item.name %></div>
+                <div style="font-size:0.875rem; color:var(--text-muted);">Số lượng: <%= item.qty %></div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:1.1rem; font-weight:800; color:var(--primary);">
+                  <%= formatPrice(item.price * item.qty) %>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted);"><%= formatPrice(item.price) %>/cái</div>
+              </div>
+              <form action="/cart/remove" method="POST">
+                <input type="hidden" name="product_id" value="<%= item.id %>">
+                <button class="btn btn-danger btn-sm">✖</button>
+              </form>
+            </div>
+          <% }) %>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="cart-summary">
+          <h3 style="font-weight:800; margin-bottom:16px;">📋 Tóm Tắt Đơn Hàng</h3>
+          <div style="display:flex; justify-content:space-between; font-size:0.875rem; margin-bottom:8px; color:var(--text-muted);">
+            <span>Tạm tính (<%= cart.length %> sản phẩm)</span>
+            <span><%= formatPrice(total) %></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.875rem; margin-bottom:16px; color:var(--text-muted);">
+            <span>Phí vận chuyển</span>
+            <span style="color:var(--success);">Miễn phí</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800; padding-top:12px; border-top:1px solid var(--border); margin-bottom:20px;">
+            <span>Tổng cộng</span>
+            <span style="color:var(--primary);"><%= formatPrice(total) %></span>
+          </div>
+
+          <form action="/checkout" method="POST">
+            <div class="form-group">
+              <label class="form-label">Họ và tên</label>
+              <input type="text" name="customer_name" class="form-control" 
+                     value="<%= user ? user.fullName || user.username : '' %>"
+                     placeholder="Nguyễn Văn A" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Số điện thoại</label>
+              <input type="tel" name="phone" class="form-control" placeholder="0901234567" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Địa chỉ giao hàng</label>
+              <textarea name="address" class="form-control" rows="3" placeholder="Số nhà, đường, quận, thành phố..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+              🚀 Đặt Hàng Ngay
+            </button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

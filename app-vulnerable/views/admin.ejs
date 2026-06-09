@@ -1,0 +1,182 @@
+﻿
+<%- include('partials/header', { title: 'Admin Dashboard' }) %>
+
+<div style="display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 120px);">
+
+  <!-- SIDEBAR -->
+  <div class="admin-sidebar">
+    <div style="padding:16px; margin-bottom:8px;">
+      <div style="background:linear-gradient(135deg, var(--primary), var(--secondary)); border-radius:8px; padding:12px; text-align:center;">
+        <div style="font-size:1.5rem; margin-bottom:4px;">⚙️</div>
+        <div style="color:#fff; font-weight:700; font-size:0.875rem;">Admin Panel</div>
+        <div style="color:rgba(255,255,255,0.7); font-size:0.75rem;"><%= user.username %></div>
+      </div>
+    </div>
+
+    <div class="sidebar-title">QUẢN LÝ</div>
+    <a href="/admin" class="active">📦 Đơn hàng</a>
+    <a href="/admin">👥 Người dùng</a>
+    <a href="/admin">🏷️ Sản phẩm</a>
+    <a href="/admin">📊 Thống kê</a>
+
+    <div class="sidebar-title" style="margin-top:16px;">HỆ THỐNG</div>
+    <a href="/">🌐 Xem Shop</a>
+    <a href="/logout" style="color:#f87171;">🚪 Đăng xuất</a>
+
+    <div style="padding:16px; margin-top:auto;">
+      <div style="background:#7f1d1d; border-radius:6px; padding:10px; font-size:0.75rem; color:#fca5a5; line-height:1.6;">
+        ⚠️ <strong>Lab Notes:</strong><br>
+        Thử SQLi trong filter đơn hàng bên dưới.<br>
+        Role check từ cookie (dễ forge)
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="admin-content">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num"><%= orders.length %></div>
+        <div class="stat-label">📦 Đơn Hàng (lọc)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><%= users.length %></div>
+        <div class="stat-label">👥 Người Dùng</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><%= productCount %></div>
+        <div class="stat-label">🏷️ Sản Phẩm</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><%= orderCount %></div>
+        <div class="stat-label">📊 Tổng Đơn</div>
+      </div>
+    </div>
+
+    <!-- ORDER MANAGEMENT (SQLi Filter) -->
+    <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius); margin-bottom:28px; overflow:hidden;">
+      <div style="padding:20px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:1.1rem; font-weight:800;">📦 Quản Lý Đơn Hàng</h2>
+        <span class="chip chip-danger">⚠️ SQLi trong filter</span>
+      </div>
+
+      <!-- Vuln Filter Form -->
+      <div style="padding:16px 24px; background:var(--gray-100); border-bottom:1px solid var(--border);">
+        <div class="vuln-box" style="margin-bottom:12px;">
+          <div class="vuln-box-title">⚠️ SQL Injection trong form tìm kiếm đơn hàng này</div>
+          <p style="font-size:0.78rem; margin:4px 0;">
+            Payload search: <code>' UNION SELECT id,username,password,email,full_name,role,created_at FROM users-- -</code>
+          </p>
+        </div>
+
+        <form action="/admin" method="GET" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Tìm theo tên KH:</label>
+            <input type="text" name="search" value="<%= search %>"
+                   class="form-control input-vuln-border"
+                   placeholder="Tên khách hàng... (có SQLi!)"
+                   style="width:250px;">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Trạng thái:</label>
+            <select name="status" class="form-control" style="width:150px;">
+              <option value="">Tất cả</option>
+              <option value="pending"    <%= status==='pending'    ?'selected':'' %>>Chờ xử lý</option>
+              <option value="processing" <%= status==='processing' ?'selected':'' %>>Đang xử lý</option>
+              <option value="shipped"    <%= status==='shipped'    ?'selected':'' %>>Đã giao</option>
+              <option value="delivered"  <%= status==='delivered'  ?'selected':'' %>>Hoàn thành</option>
+              <option value="cancelled"  <%= status==='cancelled'  ?'selected':'' %>>Đã hủy</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">🔍 Lọc</button>
+          <a href="/admin" class="btn btn-outline">✖ Xóa filter</a>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Khách hàng</th>
+              <th>SĐT</th>
+              <th>Địa chỉ</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Ngày đặt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (orders.length > 0) { %>
+              <% orders.forEach(order => { %>
+                <tr>
+                  <td><strong>#<%= order.id %></strong></td>
+                  <td><%= order.customer_name || '—' %></td>
+                  <td><%= order.phone || '—' %></td>
+                  <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="<%= order.address %>">
+                    <%= order.address || '—' %>
+                  </td>
+                  <td><strong><%= formatPrice(order.total_price) %></strong></td>
+                  <td>
+                    <% const statusMap = {pending:'chip-warning',processing:'chip-primary',shipped:'chip-primary',delivered:'chip-success',cancelled:'chip-danger'} %>
+                    <span class="chip <%= statusMap[order.status] || 'chip-gray' %>"><%= order.status %></span>
+                  </td>
+                  <td style="font-size:0.8rem; color:var(--text-muted);">
+                    <%= new Date(order.created_at).toLocaleDateString('vi-VN') %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="7" style="text-align:center; padding:40px; color:var(--text-muted);">Không có đơn hàng nào</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USER LIST (Sensitive Data Exposed) -->
+    <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;">
+      <div style="padding:20px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:1.1rem; font-weight:800;">👥 Danh Sách Người Dùng</h2>
+        <span class="chip chip-danger">⚠️ Lộ thông tin nhạy cảm</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Họ tên</th>
+              <th>Email</th>
+              <th>Vai trò</th>
+              <th>Ngày tạo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(u => { %>
+              <tr>
+                <td><strong><%= u.id %></strong></td>
+                <td><code><%= u.username %></code></td>
+                <td><%= u.full_name || '—' %></td>
+                <td><%= u.email || '—' %></td>
+                <td>
+                  <span class="chip <%= u.role === 'admin' ? 'chip-danger' : 'chip-primary' %>">
+                    <%= u.role === 'admin' ? '👑 Admin' : '👤 Customer' %>
+                  </span>
+                </td>
+                <td style="font-size:0.8rem; color:var(--text-muted);">
+                  <%= new Date(u.created_at).toLocaleDateString('vi-VN') %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,61 @@
+﻿
+    ============================================================ %>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' - ShopVN' : 'ShopVN - Mua Sắm Trực Tuyến' %></title>
+  <meta name="description" content="ShopVN - Ứng dụng TMĐT giả lập cho đồ án bảo mật web">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- VULN BANNER (chỉ hiện trong lab) -->
+<div class="vuln-banner">
+  ⚠️ <strong>PHIÊN BẢN CÓ LỖ HỔNG - LAB ONLY</strong> — Đây là môi trường thực nghiệm, KHÔNG dùng trong sản xuất!
+  <a href="http://localhost:3001" target="_blank">→ Xem phiên bản đã vá lỗi (port 3001)</a>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+
+    <!-- Logo -->
+    <a class="navbar-brand" href="/">
+      <div class="brand-icon">🛒</div>
+      ShopVN
+      <span class="brand-badge">VULN</span>
+    </a>
+
+    <!-- Search Bar -->
+    <div class="navbar-search">
+      <form action="/search" method="GET">
+        <%# ⚠️ Input này có thể trigger SQLi + Reflected XSS %>
+        <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..." 
+               value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+               autocomplete="off">
+        <button type="submit">🔍</button>
+      </form>
+    </div>
+
+    <!-- Nav Links -->
+    <div class="navbar-nav">
+      <a href="/products">🏪 Sản phẩm</a>
+      <a href="/cart">🛒 Giỏ hàng</a>
+
+      <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'admin') { %>
+          <a href="/admin" style="color: #fbbf24;">⚙️ Admin</a>
+        <% } %>
+        <div class="navbar-user">
+          <div class="user-avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+          <a href="/logout" style="color: #f87171; font-size:0.8rem">Đăng xuất</a>
+        </div>
+      <% } else { %>
+        <a href="/login">👤 Đăng nhập</a>
+      <% } %>
+    </div>
+
+  </div>
+</nav>

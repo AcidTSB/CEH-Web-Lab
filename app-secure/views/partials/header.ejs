@@ -1,0 +1,62 @@
+﻿
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' - ShopVN Secure' : 'ShopVN Secure - Mua Sắm An Toàn' %></title>
+  <meta name="description" content="ShopVN Secure - Phiên bản đã vá lỗi bảo mật, dùng để so sánh với Vulnerable">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="secure-mode">
+
+<!-- ✅ SECURE BANNER -->
+<div class="secure-banner">
+  ✅ <strong>PHIÊN BẢN ĐÃ VÁ LỖI (SECURE MODE)</strong> — Prepared Statements + Output Encoding + Helmet CSP
+  <a href="http://localhost:3000" target="_blank">→ Xem phiên bản có lỗ hổng (port 3000)</a>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container navbar-inner">
+
+    <!-- Logo -->
+    <a class="navbar-brand" href="/">
+      <div class="brand-icon">🛒</div>
+      ShopVN
+      <span class="brand-badge brand-badge-secure">SECURE</span>
+    </a>
+
+    <!-- Search Bar -->
+    <div class="navbar-search">
+      <form action="/search" method="GET">
+        <%# ✅ Input này được xử lý an toàn bằng Prepared Statement + Output Encoding %>
+        <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..."
+               value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+               autocomplete="off" maxlength="200">
+        <button type="submit">🔍</button>
+      </form>
+    </div>
+
+    <!-- Nav Links -->
+    <div class="navbar-nav">
+      <a href="/products">🏪 Sản phẩm</a>
+      <a href="/cart">🛒 Giỏ hàng</a>
+      <a href="/welcome">🌐 DOM Demo</a>
+
+      <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'admin') { %>
+          <a href="/admin" style="color: #34d399;">⚙️ Admin</a>
+        <% } %>
+        <div class="navbar-user">
+          <div class="user-avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+          <span style="color:#a7f3d0; font-size:0.8rem;"><%= user.username %></span>
+          <a href="/logout" style="color: #6ee7b7; font-size:0.8rem">Đăng xuất</a>
+        </div>
+      <% } else { %>
+        <a href="/login">👤 Đăng nhập</a>
+      <% } %>
+    </div>
+
+  </div>
+</nav>

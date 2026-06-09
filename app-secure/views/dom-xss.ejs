@@ -1,0 +1,137 @@
+﻿
+<%- include('partials/header', { title: 'Trang Chào - Secure' }) %>
+
+<div class="page-header">
+  <div class="container">
+    <h1>👋 Trang Chào Mừng</h1>
+    <p>Demo DOM XSS đã được vá — Dùng <code>textContent</code> thay vì <code>innerHTML</code></p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container-sm">
+
+    <!-- ✅ Fix Box - thay thế vuln-box -->
+    <div class="fix-box" style="margin-bottom:24px;">
+      <div class="fix-box-title">✅ [ĐÃ VÁ] DOM-based XSS — URL Hash Fragment</div>
+      <p style="font-size:0.85rem; margin:8px 0;">
+        Trang này dùng <code>textContent</code> thay vì <code>innerHTML</code> để hiển thị nội dung từ URL hash.
+        <code>textContent</code> tự động escape mọi HTML entities — không có cách nào để inject JavaScript.
+      </p>
+      <p style="font-size:0.85rem; margin:6px 0;"><strong>Thử các payload dưới đây — sẽ hiện dạng TEXT, không thực thi:</strong></p>
+      <ul style="margin:4px 0 0 16px; font-size:0.8rem; line-height:2.2;">
+        <li><code>http://localhost:3001/welcome#Nguyễn Văn A</code> → Bình thường ✅</li>
+        <li><code>http://localhost:3001/welcome#&lt;img src=x onerror=alert('XSS!')&gt;</code> → Hiện text ✅</li>
+        <li><code>http://localhost:3001/welcome#&lt;script&gt;alert(1)&lt;/script&gt;</code> → Hiện text ✅</li>
+        <li><code>http://localhost:3001/welcome#&lt;svg onload=alert(1)&gt;</code> → Hiện text ✅</li>
+      </ul>
+    </div>
+
+    <div style="background:#fff; border:1px solid #bbf7d0; border-radius:var(--radius); padding:36px; text-align:center;">
+      <div style="font-size:4rem; margin-bottom:16px;">👋</div>
+
+      <!-- ✅ SECURE: Nội dung từ JS textContent — không thể XSS -->
+      <h2 id="welcome-msg" style="font-size:1.6rem; font-weight:800; color:var(--success-dark); margin-bottom:8px;">
+        Đang tải...
+      </h2>
+
+      <p style="color:var(--text-muted); margin-bottom:24px;">Chào mừng đến với ShopVN Secure!</p>
+
+      <div style="background:var(--gray-100); border-radius:8px; padding:16px; font-size:0.85rem; text-align:left; margin-bottom:20px;">
+        <strong>URL hash hiện tại:</strong>
+        <%# ✅ Dùng id="hash-display" được set bằng textContent từ JS %>
+        <code id="hash-display" style="color:var(--success-dark); display:block; margin-top:4px; word-break:break-all;"></code>
+      </div>
+
+      <a href="/products" class="btn btn-primary btn-lg">🛍️ Mua Sắm Ngay</a>
+    </div>
+
+    <!-- Code Comparison -->
+    <div style="margin-top:24px; background:#fff; border:1px solid var(--border); border-radius:var(--radius); padding:24px;">
+      <h3 style="font-size:1rem; font-weight:700; margin-bottom:12px;">❌ Code có lỗ hổng (Vulnerable — Port 3000)</h3>
+      <pre style="background:#1e293b; color:#e2e8f0; padding:16px; border-radius:8px; font-size:0.8rem; overflow-x:auto; line-height:1.8;"><code>// ❌ VULNERABLE - DOM-based XSS
+window.addEventListener('DOMContentLoaded', function() {
+    const name = decodeURIComponent(location.hash.substring(1));
+    
+    // ❌ innerHTML + dữ liệu từ URL = DOM XSS!
+    // Payload: #&lt;img src=x onerror=alert('Hacked!')&gt;
+    document.getElementById('welcome-msg').innerHTML = 'Xin chào, ' + name + '!';
+});</code></pre>
+
+      <h3 style="font-size:1rem; font-weight:700; margin:20px 0 12px;">✅ Code đã vá (Secure — Port 3001 — File này)</h3>
+      <pre style="background:#052e16; color:#bbf7d0; padding:16px; border-radius:8px; font-size:0.8rem; overflow-x:auto; line-height:1.8;"><code>// ✅ SECURE - Dùng textContent thay vì innerHTML
+window.addEventListener('DOMContentLoaded', function() {
+    const name = decodeURIComponent(location.hash.substring(1));
+    
+    // ✅ textContent KHÔNG parse HTML → không thể inject JS
+    // Mọi ký tự &lt; &gt; " ' đều được encode tự động
+    document.getElementById('welcome-msg').textContent = 'Xin chào, ' + (name || 'Khách') + '!';
+    document.getElementById('hash-display').textContent = location.hash || '(trống)';
+});</code></pre>
+    </div>
+
+    <!-- Bảng so sánh -->
+    <div style="margin-top:24px; background:#fff; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;">
+      <div style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:700; font-size:0.95rem;">
+        📊 So Sánh Trước/Sau Khi Vá DOM XSS
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Phương thức</th>
+              <th>Vulnerable (Port 3000)</th>
+              <th>Secure (Port 3001)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>API sử dụng</td>
+              <td><code style="color:#ef4444">innerHTML</code></td>
+              <td><code style="color:#10b981">textContent</code></td>
+            </tr>
+            <tr>
+              <td>Payload <code>#&lt;img onerror=alert(1)&gt;</code></td>
+              <td><span style="color:#ef4444">⚠️ Script thực thi — alert popup</span></td>
+              <td><span style="color:#10b981">✅ Hiển thị như text thuần</span></td>
+            </tr>
+            <tr>
+              <td>Payload <code>#&lt;svg onload=alert(1)&gt;</code></td>
+              <td><span style="color:#ef4444">⚠️ Script thực thi</span></td>
+              <td><span style="color:#10b981">✅ Hiển thị như text thuần</span></td>
+            </tr>
+            <tr>
+              <td>Server có xử lý payload?</td>
+              <td colspan="2" style="text-align:center; color:var(--text-muted)">Không — DOM XSS xảy ra hoàn toàn phía client (hash không gửi lên server)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+
+<script>
+// =====================================================
+// ✅ [FIX 3] DOM-based XSS Fixed
+// Dùng textContent thay vì innerHTML
+// textContent tự động escape HTML → không thể inject JS
+// =====================================================
+window.addEventListener('DOMContentLoaded', function() {
+    const hash = location.hash.substring(1);
+    const name = hash ? decodeURIComponent(hash) : '';
+
+    // ✅ textContent: mọi HTML đặc biệt sẽ được escape tự động
+    document.getElementById('hash-display').textContent = location.hash || '(trống — thêm #TênBạn vào URL để test)';
+
+    if (name) {
+        // ✅ Dù name = '<img src=x onerror=alert(1)>' cũng chỉ hiện text
+        document.getElementById('welcome-msg').textContent = 'Xin chào, ' + name + '!';
+    } else {
+        document.getElementById('welcome-msg').textContent = 'Thêm #TênBạn vào URL để xem demo!';
+    }
+});
+</script>

@@ -1,0 +1,15 @@
+<%- include('partials/header', { title: 'Đặt Hàng Thành Công' }) %>
+<section class="section">
+  <div class="container-sm" style="text-align:center; padding:80px 20px;">
+    <div style="font-size:5rem; margin-bottom:20px;">🎉</div>
+    <h1 style="font-size:2rem; font-weight:800; color:var(--success); margin-bottom:8px;">Đặt Hàng Thành Công!</h1>
+    <p style="color:var(--text-muted); font-size:1rem; margin-bottom:28px;">
+      Mã đơn hàng của bạn: <strong style="color:var(--primary); font-size:1.2rem;">#<%= orderId %></strong>
+    </p>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <a href="/products" class="btn btn-primary btn-lg">🛍️ Tiếp Tục Mua Sắm</a>
+      <a href="/" class="btn btn-outline btn-lg">🏠 Về Trang Chủ</a>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>
